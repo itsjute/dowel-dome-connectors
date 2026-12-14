@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dowel Dome Connectors</title>
+<meta name="description" content="Generator for geodesic domes and polyhedra built from wooden dowels and organic 3D-printed hubs. Pick frequency, height and dowel size, fly through the dome station by station and download STL files, a cut list and a parts list.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275.5%27%20fill%3D%27%232b2f2e%27%2F%3E%3Cpath%20d%3D%27M7.65%2020.86L7.24%2020.69L5.66%2019.54L5.38%2019.15L5.27%2018.67L5.31%2018.34L5.45%2018.01L6.98%2015.89L7.33%2015.29L7.54%2014.55L7.47%2013.86L7.18%2013.38L6.73%2013.04L3.50%2011.96L3.22%2011.80L2.98%2011.56L2.77%2011.14L2.74%2010.66L3.43%208.57L3.62%208.32L3.87%208.12L4.16%208.00L4.49%207.96L4.82%208.01L7.24%208.79L7.83%208.93L8.67%208.92L9.33%208.66L9.70%208.24L9.89%207.68L9.92%204.30L9.98%203.97L10.14%203.64L10.40%203.37L10.73%203.20L11.12%203.13L13.12%203.16L13.57%203.35L13.90%203.70L14.08%204.27L14.11%207.68L14.26%208.17L14.55%208.56L14.85%208.76L15.21%208.90L16.08%208.94L16.76%208.79L19.18%208.01L19.57%207.96L19.93%208.03L20.23%208.19L20.49%208.45L20.65%208.75L21.26%2010.66L21.23%2011.14L21.02%2011.56L20.80%2011.79L20.53%2011.94L18.08%2012.75L17.41%2013.05L17.03%2013.32L16.74%2013.62L16.53%2013.95L16.42%2014.28L16.42%2014.79L16.62%2015.32L18.63%2018.16L18.73%2018.70L18.57%2019.24L18.27%2019.60L16.71%2020.72L16.26%2020.87L15.78%2020.83L15.45%2020.68L15.20%2020.46L13.63%2018.32L13.12%2017.77L12.40%2017.34L12.04%2017.26L11.69%2017.27L11.21%2017.43L10.76%2017.80L8.70%2020.57L8.22%2020.83Z%27%20fill%3D%27%23a8e0c2%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d2120;--rail:#161a19;--card:#252a29;--well:#2c3231;--line:#343a38;--ink:#e2efe8;--mut:#a9bdb4;--dim:#8fa69c;--mint:#a8e0c2;--hot:#ff8a6b;--hd:'Sora',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Manrope',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:var(--hd);font-weight:600;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;height:100%;display:flex}
+#rail{width:92px;flex:none;background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:18px 0;z-index:3}
+#rail .logo{width:46px;height:46px;margin-bottom:24px}
+#route{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+#route::before{content:'';position:absolute;left:50%;top:30px;bottom:30px;width:2px;margin-left:-1px;background:var(--line)}
+#prog{position:absolute;left:50%;top:30px;width:2px;margin-left:-1px;background:var(--mint);height:0;transition:height .5s}
+#rail a{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:68px;padding:10px 0;border-radius:16px;text-decoration:none;font-size:12px;font-weight:700;color:var(--dim);background:var(--rail)}
+#rail a svg{width:22px;height:22px}
+#rail a.seen{color:var(--ink)}
+#rail a.seen::after{content:'';position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 2px var(--rail)}
+#rail a[aria-current=step]{background:var(--mint);color:var(--rail)}
+#rail a[aria-current=step]::after{display:none}
+#rail a:hover{color:var(--ink)}
+#rail #zip{margin-top:auto;background:var(--hot);color:#1d2120}
+#stage{position:absolute;left:92px;right:0;top:0;bottom:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.ov{position:absolute;z-index:2}
+#ttl,#figs,#hint{text-shadow:0 1px 2px #1d2120,0 0 14px #1d2120,0 0 28px #1d2120}
+#ttl{left:392px;top:28px;pointer-events:none}
+#ttl h1{font-size:clamp(30px,2.8vw,42px)}
+#ttl p{margin:8px 0 0;color:var(--mut);font-weight:600}
+#figs{right:30px;bottom:26px;display:flex;gap:30px;pointer-events:none}
+#figs div{display:flex;flex-direction:column;align-items:flex-end}
+#figs b{font:600 30px/1 var(--hd)}
+#figs span{font-size:13px;font-weight:700;color:var(--mut)}
+#hint{left:392px;bottom:30px;font-size:13px;font-weight:600;color:var(--dim);pointer-events:none}
+#busy{left:392px;bottom:56px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mint)}
+#busy[hidden]{display:none}
+#busy i{width:12px;height:12px;border-radius:50%;border:2px solid var(--mint);border-right-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+</style>
+<div class="app">
+<nav id="rail" aria-label="Stations">
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#2c3231"/><path d="M7.65 20.86L7.24 20.69L5.66 19.54L5.38 19.15L5.27 18.67L5.31 18.34L5.45 18.01L6.98 15.89L7.33 15.29L7.54 14.55L7.47 13.86L7.18 13.38L6.73 13.04L3.50 11.96L3.22 11.80L2.98 11.56L2.77 11.14L2.74 10.66L3.43 8.57L3.62 8.32L3.87 8.12L4.16 8.00L4.49 7.96L4.82 8.01L7.24 8.79L7.83 8.93L8.67 8.92L9.33 8.66L9.70 8.24L9.89 7.68L9.92 4.30L9.98 3.97L10.14 3.64L10.40 3.37L10.73 3.20L11.12 3.13L13.12 3.16L13.57 3.35L13.90 3.70L14.08 4.27L14.11 7.68L14.26 8.17L14.55 8.56L14.85 8.76L15.21 8.90L16.08 8.94L16.76 8.79L19.18 8.01L19.57 7.96L19.93 8.03L20.23 8.19L20.49 8.45L20.65 8.75L21.26 10.66L21.23 11.14L21.02 11.56L20.80 11.79L20.53 11.94L18.08 12.75L17.41 13.05L17.03 13.32L16.74 13.62L16.53 13.95L16.42 14.28L16.42 14.79L16.62 15.32L18.63 18.16L18.73 18.70L18.57 19.24L18.27 19.60L16.71 20.72L16.26 20.87L15.78 20.83L15.45 20.68L15.20 20.46L13.63 18.32L13.12 17.77L12.40 17.34L12.04 17.26L11.69 17.27L11.21 17.43L10.76 17.80L8.70 20.57L8.22 20.83Z" fill="#a8e0c2"/></svg>
+  <div id="route"><span id="prog"></span></div>
+  <a href="#paket" id="zip" aria-label="Data package"><i data-lucide="download"></i>ZIP</a>
+</nav>
+<div id="stage">
+  <div class="ov" id="ttl"><h1 id="capT">Dome</h1><p id="capS"></p></div>
+  <div class="ov" id="figs"></div>
+  <div class="ov" id="busy" hidden><i></i><span>Shaping hubs …</span></div>
+  <div class="ov" id="hint">Drag to orbit · Scroll to zoom</div>
+</div>
+<style>
+#panel{position:absolute;left:108px;top:16px;bottom:16px;width:356px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+#panel section{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin}
+#panel section[hidden]{display:none}
+.kick{font-size:13px;font-weight:700;color:var(--mut)}
+#panel h2{font-size:30px}
+.lead{margin:0;font-size:15px;line-height:1.5;color:#c3d4cc}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--mut)}
+.f.w{grid-column:1/-1}
+.inp{display:flex;align-items:center;gap:4px;min-height:46px;padding:0 5px 0 12px;background:var(--well);border-radius:12px;color:var(--ink)}
+.inp:focus-within{box-shadow:0 0 0 2px var(--mint)}
+.inp input,.inp select{flex:1;width:100%;border:0;background:transparent;font-size:16px;font-weight:700;min-height:44px;outline:none}
+.inp select{cursor:pointer;padding-right:6px;font-size:15px}
+.inp select option{background:var(--card)}
+.inp em{font-style:normal;color:var(--mut);font-size:13px;font-weight:600;padding-right:4px}
+.inp button{width:28px;height:34px;flex:none;border:0;border-radius:8px;background:var(--card);font-weight:700;font-size:17px;cursor:pointer}
+.seg{display:flex;gap:3px;padding:4px;background:var(--well);border-radius:12px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mint);color:#1d2120}
+.seg button:disabled{opacity:.3;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:var(--well);font-weight:700;font-size:13px;cursor:pointer}
+.chips button:hover{background:var(--line)}
+.list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 14px;border:0;border-radius:12px;text-align:left;background:var(--well);cursor:pointer;flex:none}
+.row b{font:600 18px var(--hd)}
+.row .n{width:46px}
+.row span{flex:1;font-size:13px;font-weight:600;line-height:1.35}
+.row[aria-pressed=true]{background:var(--mint);color:#1d2120}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--well);border-radius:12px;font-size:14px}
+.kv span{color:var(--mut);font-weight:600}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw i::after{content:'';position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.sw input:checked+i{background:var(--hot)}.sw input:checked+i::after{transform:translateX(18px);background:#1d2120}
+.sw input:focus-visible+i{outline:3px solid var(--hot);outline-offset:2px}
+.grid[hidden],.f[hidden]{display:none}
+.bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:4px}
+.plan{display:flex;flex-direction:column;gap:5px}
+.plan div{display:grid;grid-template-columns:2.6em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;font-weight:700}
+.plan p{display:flex;height:20px;margin:0;border-radius:5px;overflow:hidden;background:var(--line)}
+.plan p i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#1d2120;font-size:12px;font-weight:700;border-right:2px solid var(--card)}
+.warn{padding:10px 12px;border-radius:12px;background:#4a2418;color:#ffd9cd;font-size:14px;font-weight:600}
+.warn[hidden]{display:none}
+.files{display:flex;flex-direction:column;gap:7px}
+.files div{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.files svg{width:17px;height:17px;color:var(--mint);flex:none}
+.files span{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:var(--well);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--well);font-weight:700;cursor:pointer}
+.btn svg{width:18px;height:18px}
+.btn.hot{background:var(--hot);color:#1d2120}
+.btn.mint{background:var(--mint);color:#1d2120}
+.btn:disabled{opacity:.5;cursor:default}
+.btn[hidden]{display:none}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts .w{grid-column:1/-1}
+.small{margin:0;font-size:13px;color:var(--mut)}
+#pnav{display:flex;gap:8px;margin-top:auto;flex:none}
+#pnav .btn[hidden]{display:none}
+#pnav button{flex:1}
+.bore text{font:700 13px Manrope,sans-serif;fill:var(--ink)}
+</style>
+<aside id="panel">
+<section id="p-form">
+  <div><span class="kick" data-kick></span><h2>Dome shape</h2></div>
+  <p class="lead">Base solid, frequency and height define every hub and strut.</p>
+  <div class="chips" id="presets"></div>
+  <label class="f">Base solid<span class="inp"><select id="body">
+    <option value="geo">Geodesic (from the icosahedron)</option><option value="dodeca">Dodecahedron</option>
+    <option value="cube">Cube</option><option value="octa">Octahedron</option><option value="tetra">Tetrahedron</option></select></span></label>
+  <div class="f">Frequency<div class="seg" id="freq"></div></div>
+  <label class="f">Height<span class="inp"><select id="level"></select></span></label>
+  <div class="grid" id="g-form"></div>
+</section>
+<section id="p-holz" hidden>
+  <div><span class="kick" data-kick></span><h2>Dowel and socket</h2></div>
+  <svg class="bore" viewBox="0 0 320 150" role="img" aria-label="Section through a sleeve with a dowel inserted">
+    <path d="M10 30 H250 a14 14 0 0 1 14 14 V48 H120 V102 H264 V106 a14 14 0 0 1 -14 14 H10 Z" fill="#a8e0c2" opacity=".9"></path>
+    <rect x="124" y="52" width="196" height="46" rx="3" fill="#d6bd92"></rect>
+    <line x1="10" y1="75" x2="320" y2="75" stroke="#1d2120" stroke-dasharray="6 4" stroke-width="1.2"></line>
+    <circle cx="10" cy="75" r="4.5" fill="#ff8a6b"></circle>
+    <path d="M10 138 H120 M10 132 v12 M120 132 v12" stroke="#ff8a6b" stroke-width="2"></path>
+    <text x="65" y="131" text-anchor="middle" id="bAns">Stop</text>
+    <path d="M124 14 H264 M124 8 v12 M264 8 v12" stroke="#e2efe8" stroke-width="1.5"></path>
+    <text x="194" y="10" text-anchor="middle" id="bTief">Depth</text>
+    <text x="292" y="80" text-anchor="middle" style="fill:#1d2120" id="bDia">Ø</text>
+  </svg>
+  <div class="grid" id="g-holz"></div>
+  <p class="small">The stop grows automatically when struts sit close together, so the sockets never cut into each other.</p>
+</section>
+<section id="p-knoten" hidden>
+  <div><span class="kick" data-kick></span><h2>Hubs</h2></div>
+  <p class="lead" id="knLead"></p>
+  <div class="list" id="hubRows"></div>
+  <div class="grid" id="g-knoten"></div>
+</section>
+<section id="p-oesen" hidden>
+  <div><span class="kick" data-kick></span><h2>Eyelets for a canopy</h2></div>
+  <p class="lead">A ring in every triangle corner, in the plane of the triangle and smoothly blended in. The opening never cuts into a dowel socket.</p>
+  <label class="sw"><input type="checkbox" id="eye"><i></i>Eyelets on all hubs</label>
+  <div class="grid" id="g-oesen"></div>
+  <div class="kv" id="eyeSum"></div>
+</section>
+<section id="p-saege" hidden>
+  <div><span class="kick" data-kick></span><h2>Cutting the dowels</h2></div>
+  <p class="lead" id="stLead"></p>
+  <div class="list" id="strutRows" style="flex:none;max-height:190px"></div>
+  <div class="warn" id="stWarn" hidden></div>
+  <div class="grid" id="g-saege"></div>
+  <div class="kv"><span id="planLead"></span></div>
+  <div class="plan list" id="plan"></div>
+</section>
+<section id="p-paket" hidden>
+  <div><span class="kick" data-kick></span><h2>Data package</h2></div>
+  <div class="files" id="files"></div>
+  <label class="f">Hub mesh resolution<span class="inp"><select id="res">
+    <option value="0.45">Fine · 0.45 mm grid</option><option value="0.6">Standard · 0.6 mm grid</option><option value="0.9">Fast · 0.9 mm grid</option></select></span></label>
+  <div class="prog"><i id="progBar"></i></div>
+  <p class="small" id="progTxt">Sockets are true to size at every setting.</p>
+  <div class="acts">
+    <button class="btn hot w" id="pack"><i data-lucide="package"></i><span>Build data package</span></button>
+    <button class="btn mint w" id="saveZip" hidden><i data-lucide="download"></i><span>Save ZIP</span></button>
+    <button class="btn" id="saveCsv"><i data-lucide="sheet"></i><span>CSV</span></button>
+    <button class="btn" id="copyMd"><i data-lucide="copy"></i><span>Parts list</span></button>
+  </div>
+  <div class="warn" id="dlWarn" hidden>Saving is not available here. You can still copy the parts list.</div>
+</section>
+<div id="pnav"><button class="btn" id="prev"></button><button class="btn mint" id="next"></button></div>
+</aside>
+<style>
+#card{right:20px;top:16px;width:290px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+#card[hidden]{display:none}
+#card .hd{display:flex;align-items:center;gap:14px}
+#card .hd svg{width:60px;height:60px;flex:none}
+#card h3{font-size:38px}
+#card dl{margin:12px 0 0;display:grid;grid-template-columns:auto auto;font-size:15px}
+#card dt,#card dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+#card dt{color:var(--mut);font-weight:600}#card dd{text-align:right;font-weight:700}
+#card .btn{width:100%;margin-top:14px}
+@media(max-height:860px){
+#panel{top:12px;bottom:12px;padding:16px 18px 14px;gap:10px}#panel section{gap:10px}#panel h2{font-size:24px}.lead{font-size:14px;line-height:1.4}
+.inp{min-height:40px}.inp input,.inp select{min-height:38px}.inp button{height:30px}.seg button{min-height:32px}.chips button{min-height:30px}.f{gap:3px}
+.row{min-height:42px;padding:4px 12px}.btn{min-height:42px}.kv{padding:8px 12px}.bore{max-height:118px}.sw{min-height:38px}
+#rail{padding:12px 0}#rail .logo{margin-bottom:14px;width:40px;height:40px}#route{gap:4px}#rail a{padding:7px 0}
+#card{padding:16px}#card dt,#card dd{padding:6px 0}#ttl{top:18px}}
+@media(max-height:760px){.lead{display:none}#panel h2{font-size:22px}.bore{max-height:96px}#figs b{font-size:24px}#card .hd svg{width:46px;height:46px}#card h3{font-size:30px}}
+@media(max-width:1100px){#figs{gap:20px}#figs b{font-size:24px}}
+@media(max-width:860px){body{overflow:auto}.app{display:block;height:auto}#rail{flex-direction:row;width:100%;height:auto;padding:8px;overflow-x:auto;gap:6px}#rail .logo{margin:0 8px 0 0}#route{flex-direction:row}#route::before,#prog{display:none}#rail #zip{margin:0 0 0 auto}#stage{position:relative;left:0;height:58vh}#panel{position:relative;left:0;top:0;bottom:auto;width:auto;margin:10px}#ttl,#hint,#busy{left:16px}#card{display:none}#figs{right:16px}}
+</style>
+<div class="ov" id="card" hidden>
+  <div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#1d2120"/><path d="M7.65 20.86L7.24 20.69L5.66 19.54L5.38 19.15L5.27 18.67L5.31 18.34L5.45 18.01L6.98 15.89L7.33 15.29L7.54 14.55L7.47 13.86L7.18 13.38L6.73 13.04L3.50 11.96L3.22 11.80L2.98 11.56L2.77 11.14L2.74 10.66L3.43 8.57L3.62 8.32L3.87 8.12L4.16 8.00L4.49 7.96L4.82 8.01L7.24 8.79L7.83 8.93L8.67 8.92L9.33 8.66L9.70 8.24L9.89 7.68L9.92 4.30L9.98 3.97L10.14 3.64L10.40 3.37L10.73 3.20L11.12 3.13L13.12 3.16L13.57 3.35L13.90 3.70L14.08 4.27L14.11 7.68L14.26 8.17L14.55 8.56L14.85 8.76L15.21 8.90L16.08 8.94L16.76 8.79L19.18 8.01L19.57 7.96L19.93 8.03L20.23 8.19L20.49 8.45L20.65 8.75L21.26 10.66L21.23 11.14L21.02 11.56L20.80 11.79L20.53 11.94L18.08 12.75L17.41 13.05L17.03 13.32L16.74 13.62L16.53 13.95L16.42 14.28L16.42 14.79L16.62 15.32L18.63 18.16L18.73 18.70L18.57 19.24L18.27 19.60L16.71 20.72L16.26 20.87L15.78 20.83L15.45 20.68L15.20 20.46L13.63 18.32L13.12 17.77L12.40 17.34L12.04 17.26L11.69 17.27L11.21 17.43L10.76 17.80L8.70 20.57L8.22 20.83Z" fill="#ff8a6b"/></svg><div><h3 id="cName">N6</h3><span class="kick" id="cCount"></span></div></div>
+  <dl id="cSpecs"></dl>
+  <button class="btn" id="cStl"><i data-lucide="download"></i><span>STL of this hub</span></button>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script id="wsrc" type="text/plain">
+// ---- Knoten-Mesher: Abstandsfeld -> Surface Nets -> Dreiecke ----
+// Ösen: Ring in der Ebene zweier benachbarter Streben, auf der Winkelhalbierenden
+function eyelets(dirs,P){
+  if(!P.eye||!P.eye.on||!P.faces)return[];
+  const {ri,rt,gap}=P.eye, out=[];
+  for(const [i,j] of P.faces){
+    const a=dirs[i],b=dirs[j];
+    let bx=a[0]+b[0],by=a[1]+b[1],bz=a[2]+b[2];const bl=Math.hypot(bx,by,bz);if(bl<1e-6)continue;bx/=bl;by/=bl;bz/=bl;
+    let nx=a[1]*b[2]-a[2]*b[1],ny=a[2]*b[0]-a[0]*b[2],nz=a[0]*b[1]-a[1]*b[0];const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    const th=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
+    const e=Math.max((P.rh+ri+P.wall)/Math.sin(th/2),P.core+ri+rt)+gap;
+    out.push({cx:bx*e,cy:by*e,cz:bz*e,nx,ny,nz,R:ri+rt,rt,ri,e});
+  }
+  return out;
+}
+function makeSDF(dirs,P){
+  const EY=eyelets(dirs,P);
+  const n=dirs.length, dx=new Float64Array(n), dy=new Float64Array(n), dz=new Float64Array(n);
+  dirs.forEach((d,i)=>{dx[i]=d[0];dy[i]=d[1];dz[i]=d[2]});
+  const L=P.s+P.depth, hL=L/2, rs=P.rh+P.wall, rh=P.rh, s=P.s, rc=P.core;
+  const re=Math.min(P.round,Math.min(rs,hL)*0.98), k=Math.max(P.blend,1e-4), fr=Math.max(P.fillet??0.6,1e-4);
+  const smax=(a,b,r)=>{const h=Math.max(r-Math.abs(a-b),0)/r;return Math.max(a,b)+h*h*r*0.25};
+  return function(x,y,z){
+    const r2=x*x+y*y+z*z;
+    let d=Math.sqrt(r2)-rc, hole=1e9;
+    for(let i=0;i<n;i++){
+      const t=x*dx[i]+y*dy[i]+z*dz[i];
+      const rad=Math.sqrt(Math.max(r2-t*t,0));
+      const ax=rad-rs+re, ay=Math.abs(t-hL)-hL+re;
+      const mx=ax>0?ax:0, my=ay>0?ay:0;
+      const sc=Math.min(Math.max(ax,ay),0)+Math.sqrt(mx*mx+my*my)-re;
+      const h=Math.max(k-Math.abs(d-sc),0)/k;
+      d=Math.min(d,sc)-h*h*k*0.25;
+      const hh=smax(rad-rh,s-t,fr);
+      if(hh<hole)hole=hh;
+    }
+    let eh=1e9;
+    for(const q of EY){
+      const X=x-q.cx,Y=y-q.cy,Z=z-q.cz,h=X*q.nx+Y*q.ny+Z*q.nz;
+      const rr=Math.sqrt(Math.max(X*X+Y*Y+Z*Z-h*h,0));
+      const tor=Math.sqrt((rr-q.R)**2+h*h)-q.rt;
+      const ke=Math.max(k*0.45,0.5*q.rt), hh=Math.max(ke-Math.abs(d-tor),0)/ke; d=Math.min(d,tor)-hh*hh*ke*0.25;
+      const c=Math.max(rr-q.ri,Math.abs(h)-q.rt-ke); if(c<eh)eh=c;
+    }
+    return smax(smax(d,-hole,fr),-eh,fr);
+  };
+}
+function meshHub(dirs,P,vox,progress){
+  const f=makeSDF(dirs,P);
+  const EY=eyelets(dirs,P);
+  const E=Math.max(P.s+P.depth+P.rh+P.wall,...EY.map(q=>q.e+q.R+q.rt))+P.blend+vox*3;
+  const N=Math.ceil(2*E/vox)+1, o=-E, N2=N*N;
+  const g=new Float32Array(N*N*N);
+  // grobes Raster: Blöcke von B Zellen
+  const B=4, nb=Math.ceil((N-1)/B), cv=new Float32Array(nb*nb*nb), need=new Uint8Array(nb*nb*nb);
+  const rad=B*vox*0.8660254*1.2+vox;
+  for(let c=0,bz=0;bz<nb;bz++)for(let by=0;by<nb;by++)for(let bx=0;bx<nb;bx++,c++){
+    const v=f(o+(bx*B+B/2)*vox,o+(by*B+B/2)*vox,o+(bz*B+B/2)*vox);
+    cv[c]=v; need[c]=Math.abs(v)<rad?1:0;
+  }
+  for(let z=0;z<N;z++){const bz=Math.min((z/B)|0,nb-1);
+    for(let y=0;y<N;y++){const by=Math.min((y/B)|0,nb-1), row=(bz*nb+by)*nb, base=z*N2+y*N;
+      for(let x=0;x<N;x++)g[base+x]=cv[row+Math.min((x/B)|0,nb-1)];}}
+  let done=0;const tot=need.reduce((a,b)=>a+b,0);
+  for(let c=0,bz=0;bz<nb;bz++)for(let by=0;by<nb;by++)for(let bx=0;bx<nb;bx++,c++){
+    if(!need[c])continue;
+    const x1=Math.min(bx*B+B,N-1),y1=Math.min(by*B+B,N-1),z1=Math.min(bz*B+B,N-1);
+    for(let z=bz*B;z<=z1;z++)for(let y=by*B;y<=y1;y++)for(let x=bx*B;x<=x1;x++)
+      g[z*N2+y*N+x]=f(o+x*vox,o+y*vox,o+z*vox);
+    if(progress&&(++done%400===0))progress(done/tot*0.8);
+  }
+  // Marching Tetrahedra (immer geschlossen und mannigfaltig)
+  const OFF=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];
+  const offIdx=OFF.map(o=>o[0]+o[1]*N+o[2]*N2);
+  const offCode=new Map(OFF.map((o,i)=>[o.join(),i]));
+  const CO=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+  const TET=[[0,1,3,7],[0,3,2,7],[0,2,6,7],[0,6,4,7],[0,4,5,7],[0,5,1,7]];
+  const ecode=[];for(let a=0;a<8;a++){ecode[a]=[];for(let b=0;b<8;b++){
+    const d=[CO[b][0]-CO[a][0],CO[b][1]-CO[a][1],CO[b][2]-CO[a][2]];
+    ecode[a][b]=offCode.has(d.join())?offCode.get(d.join()):-1}}
+  const vmap=new Map(), pos=[], idx=[];
+  const cidx=CO.map(c=>c[0]+c[1]*N+c[2]*N2);
+  const vert=(pa,ca,pb,cb,va,vb)=>{
+    let p0=pa,c0=ca,p1=pb,v0=va,v1=vb,cc=cb;
+    if(ecode[ca][cb]<0){p0=pb;c0=cb;p1=pa;v0=vb;v1=va;cc=ca}
+    const key=p0*7+ecode[c0][cc];
+    let id=vmap.get(key); if(id!==undefined)return id;
+    const t=v0/(v0-v1), x0=p0%N, y0=((p0/N)|0)%N, z0=(p0/N2)|0, o=OFF[ecode[c0][cc]];
+    id=pos.length/3; vmap.set(key,id);
+    pos.push(oo+(x0+o[0]*t)*vox,oo+(y0+o[1]*t)*vox,oo+(z0+o[2]*t)*vox);
+    return id;
+  };
+  const oo=o, cv8=new Float32Array(8), cp8=new Int32Array(8);
+  const tri=(a,b,c,ox,oy,oz)=>{ // so ausrichten, dass Normale nach außen zeigt
+    const A=a*3,B=b*3,C=c*3;
+    const ux=pos[B]-pos[A],uy=pos[B+1]-pos[A+1],uz=pos[B+2]-pos[A+2],vx=pos[C]-pos[A],vy=pos[C+1]-pos[A+1],vz=pos[C+2]-pos[A+2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    if(nx*ox+ny*oy+nz*oz>=0)idx.push(a,b,c);else idx.push(a,c,b);
+  };
+  for(let z=0;z<N-1;z++)for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){
+    const b=z*N2+y*N+x; let m=0;
+    for(let i=0;i<8;i++){cp8[i]=b+cidx[i];cv8[i]=g[cp8[i]];if(cv8[i]<0)m|=1<<i}
+    if(m===0||m===255)continue;
+    for(const T of TET){
+      const ins=[],out=[];
+      for(const c of T)(cv8[c]<0?ins:out).push(c);
+      if(ins.length===0||ins.length===4)continue;
+      // Richtung nach außen: Mittel außen minus Mittel innen (in Gitterkoordinaten)
+      let ox=0,oy=0,oz=0;
+      for(const c of out){ox+=CO[c][0]/out.length;oy+=CO[c][1]/out.length;oz+=CO[c][2]/out.length}
+      for(const c of ins){ox-=CO[c][0]/ins.length;oy-=CO[c][1]/ins.length;oz-=CO[c][2]/ins.length}
+      const V=(a,c)=>vert(cp8[a],a,cp8[c],c,cv8[a],cv8[c]);
+      if(ins.length===1||ins.length===3){
+        const s1=ins.length===1?ins[0]:out[0], rest=ins.length===1?out:ins;
+        tri(V(s1,rest[0]),V(s1,rest[1]),V(s1,rest[2]),ox,oy,oz);
+      }else{
+        const [a,b2]=ins,[c,d]=out;
+        const p=V(a,c),q=V(a,d),r=V(b2,d),t=V(b2,c);
+        tri(p,q,r,ox,oy,oz);tri(p,r,t,ox,oy,oz);
+      }
+    }
+  }
+  // Auf die Fläche ziehen, entlang der Fläche glätten, wieder auf die Fläche ziehen
+  const h=vox*0.2, nV=pos.length/3;
+  const project=(i,iters)=>{for(let it=0;it<iters;it++){
+      const X=pos[i],Y=pos[i+1],Z=pos[i+2],v=f(X,Y,Z);if(Math.abs(v)<vox*0.001)break;
+      const gx=(f(X+h,Y,Z)-f(X-h,Y,Z))/(2*h),gy=(f(X,Y+h,Z)-f(X,Y-h,Z))/(2*h),gz=(f(X,Y,Z+h)-f(X,Y,Z-h))/(2*h);
+      const g2=gx*gx+gy*gy+gz*gz;if(g2<1e-6)break;
+      let st=v/g2;const lim=vox*0.6/Math.sqrt(g2);st=Math.max(-lim,Math.min(lim,st));
+      pos[i]=X-gx*st;pos[i+1]=Y-gy*st;pos[i+2]=Z-gz*st}};
+  for(let i=0;i<pos.length;i+=3)project(i,4);
+  // Nachbarschaft
+  const cnt=new Uint8Array(nV), nbr=new Int32Array(nV*16).fill(-1);
+  const addN=(a,b)=>{const o=a*16;for(let j=0;j<cnt[a];j++)if(nbr[o+j]===b)return;if(cnt[a]<16){nbr[o+cnt[a]]=b;cnt[a]++}};
+  for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2];addN(a,b);addN(b,a);addN(b,c);addN(c,b);addN(a,c);addN(c,a)}
+  const tmp=new Float64Array(pos.length);
+  for(let pass=0;pass<4;pass++){
+    for(let v=0;v<nV;v++){const o=v*16;let sx=0,sy=0,sz=0,c=cnt[v];
+      if(!c){tmp[v*3]=pos[v*3];tmp[v*3+1]=pos[v*3+1];tmp[v*3+2]=pos[v*3+2];continue}
+      for(let j=0;j<c;j++){const u=nbr[o+j]*3;sx+=pos[u];sy+=pos[u+1];sz+=pos[u+2]}
+      tmp[v*3]=pos[v*3]*0.4+sx/c*0.6;tmp[v*3+1]=pos[v*3+1]*0.4+sy/c*0.6;tmp[v*3+2]=pos[v*3+2]*0.4+sz/c*0.6}
+    for(let i=0;i<pos.length;i++)pos[i]=tmp[i];
+    for(let i=0;i<pos.length;i+=3)project(i,3);
+    if(progress)progress(0.8+0.2*(pass+1)/4);
+  }
+  const P32=new Float32Array(pos), I32=new Uint32Array(idx);
+  // Orientierung prüfen (Volumen muss positiv sein)
+  let vol=0;
+  for(let i=0;i<I32.length;i+=3){const a=I32[i]*3,b=I32[i+1]*3,c=I32[i+2]*3;
+    vol+=P32[a]*(P32[b+1]*P32[c+2]-P32[b+2]*P32[c+1])-P32[a+1]*(P32[b]*P32[c+2]-P32[b+2]*P32[c])+P32[a+2]*(P32[b]*P32[c+1]-P32[b+1]*P32[c]);}
+  if(vol<0)for(let i=0;i<I32.length;i+=3){const t=I32[i+1];I32[i+1]=I32[i+2];I32[i+2]=t}
+  return {pos:P32,idx:I32,volume:Math.abs(vol)/6};
+}
+function toSTL(pos,idx,name){
+  const n=idx.length/3, buf=new ArrayBuffer(84+50*n), dv=new DataView(buf);
+  const hd=('Rundholz-Kuppelknoten '+name).slice(0,79);
+  for(let i=0;i<hd.length;i++)dv.setUint8(i,hd.charCodeAt(i)&127);
+  dv.setUint32(80,n,true); let o=84;
+  for(let t=0;t<n;t++){
+    const a=idx[t*3]*3,b=idx[t*3+1]*3,c=idx[t*3+2]*3;
+    const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+    for(const k of[a,b,c]){dv.setFloat32(o,pos[k],true);dv.setFloat32(o+4,pos[k+1],true);dv.setFloat32(o+8,pos[k+2],true);o+=12}
+    o+=2;
+  }
+  return buf;
+}
+
+onmessage=e=>{const m=e.data;
+  const r=meshHub(m.dirs,m.P,m.vox,m.export?p=>postMessage({type:'progress',id:m.id,p}):null);
+  if(m.export){const stl=toSTL(r.pos,r.idx,m.name);postMessage({type:'done',id:m.id,stl,volume:r.volume},[stl])}
+  else postMessage({type:'done',id:m.id,pos:r.pos,idx:r.idx,volume:r.volume},[r.pos.buffer,r.idx.buffer]);
+};
+</script>
+<script>
+// ---- Kuppel-Engine: Geometrie, Knotentypen, Stabtypen, Zuschnitt ----
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}
+};
+const PHI=(1+Math.sqrt(5))/2;
+
+function rotateTopTo(verts, top){
+  // dreht so, dass Richtung "top" nach +Z zeigt
+  const a=V.norm(top), z=[0,0,1];
+  const ax=V.cross(a,z), s=V.len(ax), c=V.dot(a,z);
+  if(s<1e-9) return verts.map(v=>c>0?v.slice():[v[0],-v[1],-v[2]]);
+  const k=V.mul(ax,1/s);
+  return verts.map(v=>{ // Rodrigues
+    const kv=V.cross(k,v), kd=V.dot(k,v);
+    return V.add(V.add(V.mul(v,c),V.mul(kv,s)),V.mul(k,kd*(1-c)));
+  });
+}
+function edgesByMinDist(verts){
+  let m=Infinity;
+  for(let i=0;i<verts.length;i++)for(let j=i+1;j<verts.length;j++)m=Math.min(m,V.len(V.sub(verts[i],verts[j])));
+  const e=[];
+  for(let i=0;i<verts.length;i++)for(let j=i+1;j<verts.length;j++)
+    if(V.len(V.sub(verts[i],verts[j]))<m*1.001)e.push([i,j]);
+  return e;
+}
+function icoBase(){
+  const v=[];
+  for(const s1 of[-1,1])for(const s2 of[-1,1]){v.push([0,s1,s2*PHI]);v.push([s1,s2*PHI,0]);v.push([s2*PHI,0,s1]);}
+  const r=rotateTopTo(v,[0,1,PHI]).map(V.norm);
+  const e=edgesByMinDist(r), faces=[];
+  const adj=r.map(()=>new Set()); e.forEach(([a,b])=>{adj[a].add(b);adj[b].add(a)});
+  for(const [a,b] of e) for(const c of adj[a]) if(c>b && adj[b].has(c)) faces.push([a,b,c]);
+  return {v:r,f:faces};
+}
+function geodesic(freq){
+  const {v:base,f:faces}=icoBase();
+  const verts=[], key=new Map(), edges=new Set();
+  const id=p=>{const n=V.norm(p);const k=n.map(x=>Math.round(x*1e6)).join(',');
+    if(!key.has(k)){key.set(k,verts.length);verts.push(n)}return key.get(k)};
+  const addE=(a,b)=>{if(a!==b)edges.add(a<b?a+'_'+b:b+'_'+a)};
+  for(const [a,b,c] of faces){
+    const A=base[a],B=base[b],C=base[c], g=[];
+    for(let i=0;i<=freq;i++){g[i]=[];for(let j=0;j<=freq-i;j++){
+      const k=freq-i-j;
+      g[i][j]=id([ (A[0]*i+B[0]*j+C[0]*k)/freq,(A[1]*i+B[1]*j+C[1]*k)/freq,(A[2]*i+B[2]*j+C[2]*k)/freq ]);
+    }}
+    for(let i=0;i<=freq;i++)for(let j=0;j<=freq-i;j++){
+      if(j+1<=freq-i){addE(g[i][j],g[i][j+1])}
+      if(i+1<=freq-j&&g[i+1]&&g[i+1][j]!==undefined){addE(g[i][j],g[i+1][j])}
+      if(i+1<=freq&&j>=1&&g[i+1]&&g[i+1][j-1]!==undefined){addE(g[i][j],g[i+1][j-1])}
+    }
+  }
+  return {v:verts,e:[...edges].map(s=>s.split('_').map(Number))};
+}
+function polyhedron(name){
+  let v=[];
+  if(name==='tetra') v=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+  if(name==='cube') for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])v.push([x,y,z]);
+  if(name==='octa') v=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  if(name==='dodeca'){
+    for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])v.push([x,y,z]);
+    for(const a of[-1,1])for(const b of[-1,1]){v.push([0,a/PHI,b*PHI]);v.push([a/PHI,b*PHI,0]);v.push([a*PHI,0,b/PHI]);}
+  }
+  v=v.map(V.norm);
+  if(name!=='octa') v=rotateTopTo(v,v.reduce((m,p)=>p[2]>m[2]?p:m,v[0]));
+  return {v,e:edgesByMinDist(v)};
+}
+function baseMesh(body,freq){ return body==='geo'?geodesic(freq):polyhedron(body); }
+
+// Höhenstufen für den Abschnitt
+function cutLevels(mesh){
+  const zs=[...new Set(mesh.v.map(p=>Math.round(p[2]*1e5)/1e5))].sort((a,b)=>b-a);
+  const out=[];
+  for(const z of zs){
+    const n=mesh.v.filter(p=>p[2]>=z-1e-4).length;
+    if(n<4) continue;
+    const f=(1-z)/2, last=out[out.length-1];
+    const rb=Math.max(...mesh.v.filter(p=>p[2]>=z-1e-4&&p[2]<=z+0.03).map(p=>Math.hypot(p[0],p[1])));
+    const zt=Math.max(...mesh.v.map(p=>p[2]));
+    if(last&&f-last.frac<0.015){Object.assign(last,{z,frac:f,n,rb,h:zt-z});continue}
+    out.push({z, frac:f, n, rb, h:zt-z});
+  }
+  return out;
+}
+function defaultLevel(levels){
+  let best=levels.length-1,bd=Infinity;
+  levels.forEach((l,i)=>{if(l.frac>=0.5-1e-6&&l.frac-0.5<bd){bd=l.frac-0.5;best=i}});
+  return best;
+}
+
+// Kuppel aufbauen: Knoten in mm, Stäbe, Knotentypen
+function buildDome(p){
+  const mesh=baseMesh(p.body,p.freq);
+  const levels=cutLevels(mesh);
+  const li=Math.min(Math.max(p.level??defaultLevel(levels),0),levels.length-1);
+  const zc=levels[li].z;
+  const keep=mesh.v.map(q=>q[2]>=zc-1e-4);
+  const map=new Map(), verts=[];
+  mesh.v.forEach((q,i)=>{if(keep[i]){map.set(i,verts.length);verts.push(V.mul(q,p.R))}});
+  const edges=mesh.e.filter(([a,b])=>keep[a]&&keep[b]).map(([a,b])=>[map.get(a),map.get(b)]);
+  const nb=verts.map(()=>[]), eset=new Set(edges.map(([a,b])=>a<b?a+'_'+b:b+'_'+a));
+  edges.forEach(([a,b],ei)=>{nb[a].push(b);nb[b].push(a)});
+  // Knotentypen
+  const types=[], hubs=[];
+  const TOL=Math.cos(0.6*Math.PI/180);
+  verts.forEach((pv,vi)=>{
+    const n=V.norm(pv);
+    const d=nb[vi].map(j=>V.norm(V.sub(verts[j],pv)));
+    let x=V.sub(d[0],V.mul(n,V.dot(d[0],n))); x=V.norm(x); const y=V.cross(n,x);
+    const loc=d.map(q=>[V.dot(q,x),V.dot(q,y),V.dot(q,n)]);
+    let found=null, phi=0;
+    for(const T of types){
+      if(T.dirs.length!==loc.length) continue;
+      const a0=Math.atan2(T.dirs[0][1],T.dirs[0][0]);
+      for(const li of loc){
+        const ph=Math.atan2(li[1],li[0])-a0, c=Math.cos(ph), s=Math.sin(ph);
+        let ok=true;
+        for(const t of T.dirs){
+          const r=[t[0]*c-t[1]*s,t[0]*s+t[1]*c,t[2]];
+          if(!loc.some(l=>V.dot(l,r)>TOL)){ok=false;break}
+        }
+        if(ok){found=T;phi=ph;break}
+      }
+      if(found)break;
+    }
+    if(!found){
+      found={id:types.length,dirs:loc,count:0,rep:vi,faces:[]};
+      const nv=nb[vi];
+      for(let i=0;i<nv.length;i++)for(let j=i+1;j<nv.length;j++){const a=nv[i],b=nv[j];if(eset.has(a<b?a+'_'+b:b+'_'+a))found.faces.push([i,j])}
+      let mn=Math.PI;
+      for(let i=0;i<loc.length;i++)for(let j=i+1;j<loc.length;j++)mn=Math.min(mn,Math.acos(Math.min(1,Math.max(-1,V.dot(loc[i],loc[j])))));
+      found.minAngle=loc.length>1?mn:Math.PI;
+      types.push(found); phi=0;
+    }
+    found.count++;
+    hubs.push({p:pv,n,x,y,phi,type:found.id});
+  });
+  // Namen: nach Strebenzahl, dann Häufigkeit
+  types.sort((a,b)=>b.dirs.length-a.dirs.length||b.count-a.count);
+  const remap=new Map(); types.forEach((t,i)=>remap.set(t.id,i));
+  const byVal={};
+  types.forEach(t=>{const k=t.dirs.length;byVal[k]=(byVal[k]||0)+1});
+  const seen={};
+  types.forEach((t,i)=>{const k=t.dirs.length;seen[k]=(seen[k]||0)+1;
+    t.name='N'+k+(byVal[k]>1?String.fromCharCode(96+seen[k]):''); t.id=i;});
+  hubs.forEach(h=>h.type=remap.get(h.type));
+  // Anschlag: global gleich, damit Stabtypen eindeutig bleiben
+  const rh=p.d/2+p.clear;
+  const sAuto=t=>{const h=t.minAngle/2;return (rh/Math.cos(h)+p.wall/2)/Math.sin(h)};
+  types.forEach(t=>t.sAuto=sAuto(t));
+  const s=Math.max(p.smin,...types.map(t=>t.sAuto));
+  // Stabtypen nach Länge
+  const struts=edges.map(([a,b])=>({a,b,len:V.len(V.sub(verts[a],verts[b]))}));
+  const st=[];
+  struts.forEach(e=>{let t=st.find(q=>Math.abs(q.len-e.len)<0.05);if(!t){t={len:e.len,count:0};st.push(t)}t.count++;e.t=t});
+  st.sort((a,b)=>a.len-b.len); st.forEach((t,i)=>{t.id=i;t.name=String.fromCharCode(65+i);t.cut=t.len-2*s});
+  struts.forEach(e=>e.type=e.t.id);
+  struts.forEach(e=>delete e.t);
+  const zs=verts.map(q=>q[2]);
+  const zmin=Math.min(...zs), zmax=Math.max(...zs);
+  const baseR=Math.max(...verts.filter(q=>q[2]<zmin+1e-3).map(q=>Math.hypot(q[0],q[1])));
+  return {verts,edges,hubs,types,struts,strutTypes:st,s,rh,levels,level:li,
+    height:zmax-zmin,zmin,baseD:2*baseR,frac:levels[li].frac};
+}
+
+// Zuschnittplan: First-Fit Decreasing
+function cutPlan(dome,stock,kerf){
+  const pieces=[];
+  dome.strutTypes.forEach(t=>{for(let i=0;i<t.count;i++)pieces.push(t)});
+  pieces.sort((a,b)=>b.cut-a.cut);
+  const bars=[], tooLong=[];
+  for(const pc of pieces){
+    if(pc.cut>stock){tooLong.push(pc);continue}
+    let b=bars.find(b=>b.rest>=pc.cut);
+    if(!b){b={rest:stock,parts:[]};bars.push(b)}
+    b.parts.push(pc); b.rest-=pc.cut+kerf;
+  }
+  const used=pieces.reduce((s,p)=>s+p.cut,0);
+  return {bars,tooLong,used,waste:bars.length?1-used/(bars.length*stock):0};
+}
+
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const de=(v,d=1)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={body:'geo',freq:2,level:null,R:600,d:10,clear:0.2,depth:20,wall:3,core:10,blend:7,round:2,smin:8,stock:1000,kerf:2,res:0.6,eye:false,eyeD:6,eyeT:4.4,eyeGap:4,sizeBy:'R',D:1200};
+const PRESETS=[
+ ['Workshop 2V',{body:'geo',freq:2,level:null,R:600,d:10,clear:0.2,depth:20,wall:3,core:10,blend:7,round:2,smin:8,stock:1000,kerf:2}],
+ ['Table 3V',{body:'geo',freq:3,level:null,R:300,d:6,clear:0.15,depth:12,wall:2.4,core:7,blend:5,round:1.2,smin:5,stock:1000,kerf:1.5}],
+ ['Garden 2V',{body:'geo',freq:2,level:null,R:1500,d:20,clear:0.3,depth:35,wall:4,core:17,blend:11,round:3,smin:12,stock:2000,kerf:3}],
+ ['Dodecahedron',{body:'dodeca',freq:1,level:null,R:250,d:8,clear:0.2,depth:15,wall:3,core:9,blend:6,round:1.5,smin:6,stock:1000,kerf:2}]];
+const FIELDS={
+ form:[['R','Sphere radius','mm',50,20000,10,1],['D','Base Ø','mm',100,40000,10,1]],
+ holz:[['d','Diameter','mm',2,60,0.5],['clear','Clearance per side','mm',-0.5,2,0.05],['depth','Socket depth','mm',3,120,1],['smin','Min. stop','mm',0,100,0.5]],
+ knoten:[['wall','Wall','mm',0.8,20,0.2],['core','Core radius','mm',0,80,0.5],['blend','Blend','mm',0,60,0.5],['round','End rounding','mm',0,20,0.2]],
+ oesen:[['eyeD','Opening Ø','mm',1,40,0.5],['eyeT','Ring thickness','mm',1,20,0.2],['eyeGap','Extra offset','mm',0,60,0.5]],
+ saege:[['stock','Stock length','mm',100,6000,10,1],['kerf','Saw kerf','mm',0,10,0.5,1]]};
+const STS=[['form','Shape','tent'],['holz','Dowel','cylinder'],['knoten','Hubs','share-2'],['oesen','Eyelets','circle-dot'],['saege','Cut','ruler'],['paket','Export','package']];
+const HASH={form:'shape',holz:'dowel',knoten:'hubs',oesen:'eyelets',saege:'cutting',paket:'export'},UNHASH=Object.fromEntries(Object.entries(HASH).map(([a,b])=>[b,a]));
+const PAL=['#ff8a6b','#a8e0c2','#f2c14e','#7db4ff','#d79cff','#7fd18b','#ffb37a','#9fe3ff','#f59fc1','#c6d96b','#b9a7ff','#5fd3c4'];
+const C={bg:'#1d2120',hub:'#a8e0c2',wood:'#d6bd92',dim:'#4f5b58',hot:'#ff8a6b'};
+let P; try{P={...DEF,...JSON.parse(localStorage.getItem('domegen.v1')||'{}')}}catch(e){P={...DEF}}
+if(![0.45,0.6,0.9].includes(+P.res))P.res=0.6;
+let seen; try{seen=new Set(JSON.parse(localStorage.getItem('domegen.seen')||'[]'))}catch(e){seen=new Set()}
+let dome,plan,station='form',selHub=0,previews={},downloads=null,zipBlob=null,packing=false;
+
+// ---------- Leiste und Formulare
+$('#route').insertAdjacentHTML('beforeend',STS.map(([id,l,ic])=>`<a href="#${HASH[id]}" data-st="${id}"><i data-lucide="${ic}"></i>${l}</a>`).join(''));
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('#freq').innerHTML=[1,2,3,4,5,6].map(f=>`<button data-f="${f}">${f}V</button>`).join('');
+for(const [g,fs] of Object.entries(FIELDS)){
+  $('#g-'+g).innerHTML=fs.map(([k,l,u,mn,mx,st,w])=>`<label class="f${w?' w':''}">${l} · ${u}<span class="inp"><input id="f-${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}"><button type="button" data-k="${k}" data-s="-1" aria-label="decrease ${l}">−</button><button type="button" data-k="${k}" data-s="1" aria-label="increase ${l}">+</button></span></label>`).join('');
+}
+$('#g-form').insertAdjacentHTML('beforebegin','<div class="f">Size by<div class="seg" id="sizeBy"><button data-b="D">Base Ø</button><button data-b="R">Sphere radius</button></div></div>');
+$('#sizeBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.sizeBy=b.dataset.b;if(P.sizeBy==='D')P.D=Math.round(dome.baseD/10)*10;changed(1)});
+$$('[data-kick]').forEach((el,i)=>el.textContent=`Station ${i+1} of 6`);
+const fdef=k=>Object.values(FIELDS).flat().find(f=>f[0]===k);
+function syncForm(){
+  $('#body').value=P.body;
+  Object.values(FIELDS).flat().forEach(([k])=>{const el=$('#f-'+k);if(document.activeElement!==el)el.value=+(+P[k]).toFixed(3)});
+  $$('#freq button').forEach(b=>{b.setAttribute('aria-pressed',P.body==='geo'&&+b.dataset.f===P.freq);b.disabled=P.body!=='geo'});
+  const byD=P.sizeBy==='D'&&dome.levels[dome.level].rb>0.2;
+  $$('#sizeBy button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.b==='D')===byD);b.disabled=b.dataset.b==='D'&&dome.levels[dome.level].rb<=0.2});
+  $('#f-R').closest('label').hidden=byD;$('#f-D').closest('label').hidden=!byD;
+  $('#level').innerHTML=dome.levels.map((l,i)=>{const R=byD&&l.rb>0.2?P.D/2/l.rb:P.R;
+    const tag=Math.abs(l.frac-0.5)<0.005?'hemisphere · ':l.frac>0.999?'whole solid · ':(l.rb>0.2&&l.h/(2*l.rb)<0.36?'flat · ':'');
+    const txt=byD?`${tag}${de(l.h*R/1000,2)} m high · ${l.n} hubs`:`${de(l.h*R/1000,2)} m high${l.rb>0.2?` · Ø ${de(2*l.rb*R/1000,2)} m`:''} · ${l.n} hubs`;
+    return `<option value="${i}"${i===dome.level?' selected':''}>${txt}</option>`}).join('');
+  $('#res').value=String(P.res);$('#eye').checked=!!P.eye;$('#g-oesen').hidden=!P.eye;
+}
+let tmr;function changed(now){clearTimeout(tmr);tmr=setTimeout(rebuild,now?0:220)}
+$('#body').addEventListener('change',e=>{P.body=e.target.value;P.level=null;P.freq=P.body==='geo'?(P.freq>1?P.freq:2):1;changed(1)});
+$('#freq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.freq=+b.dataset.f;P.level=null;changed(1)});
+$('#level').addEventListener('change',e=>{P.level=+e.target.value;changed(1)});
+$('#res').addEventListener('change',e=>{P.res=+e.target.value;zipBlob=null;renderPaket();store()});
+$('#eye').addEventListener('change',e=>{P.eye=e.target.checked;changed(1)});
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P={...DEF,...PRESETS[+b.dataset.p][1],res:P.res,eye:P.eye,eyeD:P.eyeD,eyeT:P.eyeT,eyeGap:P.eyeGap};changed(1)});
+$('#panel').addEventListener('input',e=>{const m=e.target.id.match(/^f-(.+)/);if(!m)return;const [k,,,mn,mx]=fdef(m[1]);
+  const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx)return;P[k]=v;changed()});
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const [k,,,mn,mx,st]=fdef(b.dataset.k);
+  P[k]=Math.min(mx,Math.max(mn,+(P[k]+st*b.dataset.s).toFixed(3)));$('#f-'+k).value=P[k];changed()});
+function store(){try{localStorage.setItem('domegen.v1',JSON.stringify(P));localStorage.setItem('domegen.seen',JSON.stringify([...seen]))}catch(e){}}
+
+// ---------- 3D-Studio
+const stage=$('#stage');
+const R3=new THREE.WebGLRenderer({antialias:true});
+R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+R3.outputColorSpace=THREE.SRGBColorSpace;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;
+stage.prepend(R3.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg);
+const cam=new THREE.PerspectiveCamera(32,1,1,100000);cam.up.set(0,0,1);
+const hemi=new THREE.HemisphereLight(0xeaf6f0,0x1d2120,1.1);hemi.position.set(0,0,1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1e2,2.6);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0002;scene.add(sun,sun.target);
+const rim=new THREE.DirectionalLight(0xa8e0c2,0.9);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:0.45}));floor.receiveShadow=true;scene.add(floor);
+const plinth=new THREE.Mesh(new THREE.CircleGeometry(1,96),new THREE.MeshStandardMaterial({color:0x252a29,roughness:1}));plinth.receiveShadow=true;plinth.position.z=-0.5;scene.add(plinth);
+const world=new THREE.Group();scene.add(world);
+let shift=0;
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;frame()});ro.observe(stage);
+function frame(){ // Bildmitte in den freien Bereich neben Panel und Karte legen
+  const w=stage.clientWidth,h=stage.clientHeight,narrow=innerWidth<=860;
+  const left=narrow?0:$('#panel').getBoundingClientRect().right-stage.getBoundingClientRect().left+16;
+  const right=(!narrow&&!$('#card').hidden)?$('#card').offsetWidth+36:0;
+  shift=(left-right)/2;
+  if(w&&h){cam.setViewOffset(w,h,-shift,0,w,h);cam.updateProjectionMatrix()}
+}
+const O={t:new THREE.Vector3(),th:-0.9,ph:0.4,r:2000},fly={};
+let auto=true,idle=0;const pts=new Map();
+function applyCam(){const c=Math.cos(O.ph);cam.position.set(O.t.x+O.r*c*Math.cos(O.th),O.t.y+O.r*c*Math.sin(O.th),O.t.z+O.r*Math.sin(O.ph));cam.lookAt(O.t)}
+function flyTo(d,ms=1600){
+  const dth=((d.th-O.th)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;
+  Object.assign(fly,{a:{t:O.t.clone(),th:O.th,ph:O.ph,r:O.r},b:{t:d.t.clone(),th:O.th+dth,ph:d.ph,r:d.r},t0:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:ms,on:true});
+}
+const cv=R3.domElement;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);idle=performance.now()});
+cv.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){O.th-=(e.clientX-p[0])*0.006;O.ph=Math.min(1.5,Math.max(0.03,O.ph+(e.clientY-p[1])*0.005))}
+  else if(pts.size===2){const [a,b]=[...pts.values()];const d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pts.set(e.pointerId,[e.clientX,e.clientY]);
+    const [c,d]=[...pts.values()];const d1=Math.hypot(c[0]-d[0],c[1]-d[1]);if(d0>0&&d1>0)O.r*=d0/d1;return}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);fly.on=false;idle=performance.now();
+});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>pts.delete(e.pointerId)));
+cv.addEventListener('wheel',e=>{e.preventDefault();O.r*=Math.exp(e.deltaY*0.0012);fly.on=false;idle=performance.now()},{passive:false});
+
+const hubMat=[],rodMat=[];
+const mat=(i,arr,col)=>arr[i]||(arr[i]=new THREE.MeshStandardMaterial({color:col,roughness:0.55,metalness:0,shadowSide:THREE.BackSide}));
+const rodGeo=new THREE.CylinderGeometry(1,1,1,20,1);
+let hubMeshes=[],place=[];
+function buildScene(){
+  world.clear();hubMeshes=[];
+  const rs=dome.rh+P.wall;world.position.z=-dome.zmin+rs*0.9;
+  const up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),M=new THREE.Matrix4();
+  dome.strutTypes.forEach((t,i)=>{
+    const m=new THREE.InstancedMesh(rodGeo,mat(i,rodMat,C.wood),t.count);m.castShadow=m.receiveShadow=true;let k=0;
+    dome.struts.forEach(e=>{if(e.type!==i)return;
+      const a=new THREE.Vector3(...dome.verts[e.a]),b=new THREE.Vector3(...dome.verts[e.b]);
+      q.setFromUnitVectors(up,b.clone().sub(a).normalize());
+      M.compose(a.clone().add(b).multiplyScalar(0.5),q,new THREE.Vector3(P.d/2,Math.max(e.len-2*dome.s,1),P.d/2));m.setMatrixAt(k++,M)});
+    world.add(m)});
+  place=dome.types.map(()=>[]);
+  dome.hubs.forEach(h=>{const c=Math.cos(h.phi),s=Math.sin(h.phi);
+    const X=h.x.map((v,j)=>v*c+h.y[j]*s),Y=h.x.map((v,j)=>-v*s+h.y[j]*c);
+    place[h.type].push({h,M:new THREE.Matrix4().set(X[0],Y[0],h.n[0],h.p[0],X[1],Y[1],h.n[1],h.p[1],X[2],Y[2],h.n[2],h.p[2],0,0,0,1)})});
+  dome.types.forEach((t,i)=>{
+    const m=new THREE.InstancedMesh(previews[key(t)]?.geo||ball(),mat(i,hubMat,C.hub),place[i].length);
+    m.castShadow=m.receiveShadow=true;place[i].forEach((p,k)=>m.setMatrixAt(k,p.M));hubMeshes.push(m);world.add(m)});
+  const S=P.R;
+  sun.position.set(-S*1.3,-S*1.6,S*2.6);rim.position.set(S*2,S*1.6,S*0.7);
+  const sc=sun.shadow.camera,ext=Math.max(dome.baseD/2,dome.height,S*0.4)*1.5;sc.left=sc.bottom=-ext;sc.right=sc.top=ext;sc.near=S*0.5;sc.far=S*7;sc.updateProjectionMatrix();
+  sun.shadow.normalBias=ext*2/4096*1.5;
+  floor.scale.set(S*14,S*14,1);const pr=Math.max(dome.baseD/2,S*0.6)*1.45;plinth.scale.set(pr,pr,1);
+  paint();
+}
+let ball0;function ball(){ball0=ball0||new THREE.SphereGeometry(1,16,12);const g=ball0.clone(),r=dome.rh+P.wall+2;g.scale(r,r,r);return g}
+
+// ---------- Worker
+const wurl=URL.createObjectURL(new Blob([$('#wsrc').textContent],{type:'text/javascript'}));
+let pw=null,pwBusy=0;
+const key=t=>[P.d,P.clear,P.depth,P.wall,P.core,P.blend,P.round,dome.s,P.eye?[P.eyeD,P.eyeT,P.eyeGap,t.faces.join(';')].join('/'):'-',t.dirs.map(d=>d.map(x=>x.toFixed(4)).join(',')).join(';')].join('|');
+const hubParams=t=>({fillet:Math.min(0.6,P.wall*0.3),rh:dome.rh,wall:P.wall,s:dome.s,depth:P.depth,core:P.core,round:P.round,blend:P.blend,faces:t.faces,eye:{on:!!P.eye,ri:P.eyeD/2,rt:P.eyeT/2,gap:P.eyeGap}});
+function requestPreviews(){
+  const todo=dome.types.filter(t=>!previews[key(t)]);
+  if(!todo.length){$('#busy').hidden=true;return}
+  if(pw&&pwBusy){pw.terminate();pw=null}
+  if(!pw){pw=new Worker(wurl);pwBusy=0}
+  $('#busy').hidden=false;
+  const E=dome.s+P.depth+dome.rh+P.wall+P.blend+(P.eye?P.eyeD/2+P.eyeT*1.5+P.eyeGap:0),vox=Math.max(0.55,2*E/92);
+  todo.forEach(t=>{const k=key(t),w=pw,id=Math.random();pwBusy++;
+    const on=e=>{if(e.data.id!==id||e.data.type!=='done')return;w.removeEventListener('message',on);pwBusy--;
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(e.data.pos,3));
+      geo.setIndex(new THREE.BufferAttribute(e.data.idx,1));geo.computeVertexNormals();
+      previews[k]={geo,vol:e.data.volume};
+      const ti=dome.types.findIndex(tt=>key(tt)===k);
+      if(ti>=0&&hubMeshes[ti]){hubMeshes[ti].geometry=geo;renderKnoten();renderCard()}
+      if(!pwBusy)$('#busy').hidden=true};
+    w.addEventListener('message',on);w.postMessage({id,dirs:t.dirs,P:hubParams(t),vox,name:t.name})});
+}
+function exportHub(t,vox,onp){
+  return new Promise((res,rej)=>{const w=new Worker(wurl),id=Math.random();
+    w.onmessage=e=>{if(e.data.id!==id)return;if(e.data.type==='progress'){onp&&onp(e.data.p)}else{w.terminate();res(e.data.stl)}};
+    w.onerror=err=>{w.terminate();rej(err)};w.postMessage({id,dirs:t.dirs,P:hubParams(t),vox,name:t.name,export:true})});
+}
+
+// ---------- Stationen
+const kname=()=>P.body==='geo'?P.freq+'V dome':{dodeca:'Dodecahedron',cube:'Cube',octa:'Octahedron',tetra:'Tetrahedron'}[P.body];
+const eyes=()=>dome.types.reduce((n,t)=>n+t.faces.length*t.count,0);
+const SUB={
+  form:()=>`${de(dome.height/1000,2)} m high · Ø ${de(dome.baseD/1000,2)} m · sphere radius ${de(P.R/1000,2)} m · ${de(P.d,P.d%1?1:0)} mm dowels`,
+  holz:()=>`Socket Ø ${de(dome.rh*2,2)} mm · ${de(P.depth,0)} mm deep · stop at ${de(dome.s)} mm`,
+  knoten:()=>`${dome.types.length} hub types for ${dome.verts.length} vertices`,
+  oesen:()=>P.eye?`${eyes()} eyelets with a ${de(P.eyeD)} mm opening`:'Eyelets are off',
+  saege:()=>`${dome.struts.length} struts from ${plan.bars.length} dowels of ${de(P.stock,0)} mm`,
+  paket:()=>`${dome.types.length} STL files, cut list and parts list`};
+function setStation(s,move=true){
+  if(!SUB[s])s='form';station=s;seen.add(s);store();
+  const i=STS.findIndex(x=>x[0]===s);
+  $$('#route a').forEach((a,j)=>{a.toggleAttribute('aria-current',j===i);if(j===i)a.setAttribute('aria-current','step');a.classList.toggle('seen',seen.has(a.dataset.st))});
+  STS.forEach(([id])=>$('#p-'+id).hidden=id!==s);
+  const a=$$('#route a');if(a[i])$('#prog').style.height=(a[i].offsetTop+a[i].offsetHeight/2-30)+'px';
+  const pv=STS[i-1],nx=STS[i+1];
+  $('#prev').hidden=!pv;$('#prev').innerHTML=pv?`<i data-lucide="chevron-left"></i>${pv[1]}`:'';
+  $('#next').innerHTML=nx?`${nx[1]}<i data-lucide="chevron-right"></i>`:'<i data-lucide="rotate-ccw"></i>Start';
+  $('#next').dataset.to=nx?nx[0]:'form';$('#prev').dataset.to=pv?pv[0]:'';
+  $('#card').hidden=s!=='knoten'&&s!=='oesen';
+  caption();renderCard();paint();icons();frame();if(move)camFor(s);
+  if(location.hash!=='#'+HASH[s])history.replaceState(null,'','#'+HASH[s]);
+}
+function caption(){$('#capT').textContent=kname();$('#capS').textContent=SUB[station]()}
+function camFor(s){
+  const fit=Math.max(1,1.25/cam.aspect),S=Math.max(dome.baseD/2,dome.height*0.9,P.R*0.3),top=new THREE.Vector3(0,0,dome.height*0.45);
+  if(s==='form'){auto=true;flyTo({t:top,th:O.th,ph:0.36,r:S*4.4*fit})}
+  if(s==='saege'){auto=false;flyTo({t:top,th:-0.55,ph:0.15,r:S*3.7*fit})}
+  if(s==='paket'){auto=true;flyTo({t:top,th:O.th+0.6,ph:0.9,r:S*4.7*fit})}
+  if(s==='holz'){auto=false;focusHub(0,{lift:0.05,r:7.5})}
+  if(s==='knoten'){auto=false;focusHub(selHub,{lift:0.55,r:11})}
+  if(s==='oesen'){auto=false;focusHub(selHub,{lift:0.1,r:8.5})}
+}
+function focusHub(ti,{lift,r}){
+  const list=place[ti];if(!list||!list.length)return;
+  const vd=new THREE.Vector3(Math.cos(-0.9),Math.sin(-0.9),0.5).normalize();
+  let best=list[0],bs=-9;list.forEach(p=>{const n=new THREE.Vector3(...p.h.n),sc=n.dot(vd)+0.15*n.z;if(sc>bs){bs=sc;best=p}});
+  const pos=new THREE.Vector3(...best.h.p);pos.z+=world.position.z;
+  const v=new THREE.Vector3(...best.h.n).add(new THREE.Vector3(0,0,lift)).normalize();
+  const size=dome.s+P.depth+dome.rh+P.wall;
+  flyTo({t:pos,th:Math.atan2(v.y,v.x),ph:Math.min(1.3,Math.max(0.08,Math.asin(v.z))),r:size*r},1700);
+}
+function paint(){
+  if(!dome)return;const W=new THREE.Color(C.wood);
+  rodMat.forEach((m,i)=>{if(!m)return;m.color.set(station==='saege'?PAL[i%PAL.length]:C.wood);const fade=station==='knoten';m.transparent=fade;m.opacity=fade?0.22:1;m.depthWrite=!fade});
+  hubMat.forEach((m,i)=>{if(!m)return;m.color.set(station==='knoten'||station==='oesen'?(i===selHub?C.hot:C.hub):station==='saege'?C.dim:C.hub)});
+}
+$('#rail').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();setStation(a.id==='zip'?'paket':a.dataset.st)});
+$('#pnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.to)setStation(b.dataset.to)});
+addEventListener('hashchange',()=>setStation(UNHASH[location.hash.slice(1)]||location.hash.slice(1)));
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;const i=STS.findIndex(x=>x[0]===station);
+  if(e.key==='ArrowDown'&&i<5){e.preventDefault();setStation(STS[i+1][0])}if(e.key==='ArrowUp'&&i>0){e.preventDefault();setStation(STS[i-1][0])}});
+
+// ---------- Panel-Inhalte
+function renderFigs(){
+  $('#figs').innerHTML=[[dome.verts.length,'Hubs'],[dome.struts.length,'Struts'],[de(dome.height/1000,2)+' m','Height'],[de(dome.baseD/1000,2)+' m','Base Ø']]
+    .map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  $('#bAns').textContent=`Stop ${de(dome.s)}`;$('#bTief').textContent=`Depth ${de(P.depth,P.depth%1?1:0)}`;$('#bDia').textContent=`Ø ${de(dome.rh*2)}`;
+}
+function renderKnoten(){
+  $('#knLead').textContent=`${dome.types.length} types for ${dome.verts.length} vertices. Pick one and the camera flies there. Stop at ${de(dome.s)} mm everywhere.`;
+  $('#hubRows').innerHTML=dome.types.map((t,i)=>`<button class="row" data-h="${i}" aria-pressed="${i===selHub}"><b class="n">${t.name}</b><span>${t.dirs.length} struts${P.eye?' · '+t.faces.length+' eyelets':''}<br>from ${de(t.minAngle*180/Math.PI)}°</span><b class="num">${t.count}×</b></button>`).join('');
+}
+$('#hubRows').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;selHub=+b.dataset.h;renderKnoten();renderCard();paint();focusHub(selHub,station==='oesen'?{lift:0.1,r:8.5}:{lift:0.55,r:11})});
+function renderCard(){
+  if(!dome||$('#card').hidden)return;const t=dome.types[selHub],pv=previews[key(t)];
+  $('#cName').textContent=t.name;$('#cCount').textContent=`print ${t.count}×`;
+  $('#cSpecs').innerHTML=[['Struts',t.dirs.length],['Smallest angle',de(t.minAngle*180/Math.PI)+'°'],['Stop',de(dome.s)+' mm'],['Eyelets',P.eye?`${t.faces.length} · Ø ${de(P.eyeD)} mm`:'off'],['Material',pv?'≈ '+de(pv.vol/1000)+' cm³':'…']]
+    .map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+}
+function renderOesen(){$('#eyeSum').innerHTML=P.eye?`<span>Eyelets in the whole dome</span><b>${eyes()}</b>`:'<span>Off – hubs without eyelets</span>'}
+function renderSaege(){
+  const tot=dome.strutTypes.reduce((s,t)=>s+t.cut*t.count,0);
+  $('#stLead').textContent=`Cut length = centre distance − 2 × ${de(dome.s)} mm stop. ${de(tot/1000,2)} m in total.`;
+  $('#strutRows').innerHTML=dome.strutTypes.map((t,i)=>`<div class="row" style="cursor:default;display:block"><div style="display:flex;align-items:center;gap:12px"><b class="n" style="color:${PAL[i%PAL.length]}">${t.name}</b><span>${t.count} pcs · axis ${de(t.len)} mm</span><b class="num">${de(t.cut)} mm</b></div><div class="bar"><i style="width:${Math.min(100,t.cut/P.stock*100)}%;background:${PAL[i%PAL.length]}"></i></div></div>`).join('');
+  const w=$('#stWarn'),short=dome.strutTypes.filter(t=>t.cut<P.depth*1.5);
+  if(plan.tooLong.length){w.hidden=false;w.textContent=`${plan.tooLong.length} struts are longer than the stock length.`}
+  else if(short.length){w.hidden=false;w.textContent=`Strut ${short.map(t=>t.name).join(', ')} is very short – enlarge the dome or reduce the socket depth.`}
+  else w.hidden=true;
+  $('#planLead').textContent=`${plan.bars.length} stock dowels · ${Math.round(plan.waste*100)} % offcut`;
+  const g=new Map();plan.bars.forEach(b=>{const k=b.parts.map(p=>p.name).join('');if(!g.has(k))g.set(k,{n:0,b});g.get(k).n++});
+  $('#plan').innerHTML=[...g.values()].map(({n,b})=>`<div><span class="num">${n}×</span><p>${b.parts.map(p=>`<i style="width:${p.cut/P.stock*100}%;background:${PAL[p.id%PAL.length]}">${p.name}</i>`).join('')}</p></div>`).join('');
+}
+const tag=()=>`${P.body==='geo'?P.freq+'v':P.body}-r${Math.round(P.R)}-d${String(P.d).replace('.',',')}`;
+function renderPaket(){
+  const L=[...dome.types.map(t=>[`hub-${t.name}-${t.count}x.stl`,'box',`${t.count}×`]),['cut-list.csv','sheet','saw'],['parts-list.md','file-text','shopping'],['parameters.json','braces','restore']];
+  $('#files').innerHTML=L.map(([n,ic,d])=>`<div><i data-lucide="${ic}"></i>${esc(n)}<span>${d}</span></div>`).join('');
+  $('#saveZip').hidden=!zipBlob;if(zipBlob)$('#saveZip span').textContent=`Save ZIP · ${de(zipBlob.size/1048576)} MB`;
+  icons();
+}
+function icons(){if(window.lucide)lucide.createIcons({attrs:{'aria-hidden':'true'}})}
+
+// ---------- Dateien
+function csv(){
+  const r=[['Type','Count','Axis length mm','Cut length mm','Total mm']];
+  dome.strutTypes.forEach(t=>r.push([t.name,t.count,t.len.toFixed(1),t.cut.toFixed(1),(t.cut*t.count).toFixed(1)]));
+  r.push([]);r.push(['Stock dowel','Pieces','Offcut mm']);plan.bars.forEach((b,i)=>r.push([i+1,b.parts.map(p=>p.name).join(' + '),Math.max(b.rest,0).toFixed(1)]));
+  return r.map(x=>x.map(v=>/[,"]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\r\n');
+}
+function md(){
+  return [`# Parts list – ${kname()}`,'',`${SUB.form()}. Height ${de(dome.height,0)} mm, base Ø ${de(dome.baseD,0)} mm.`,'',
+  `Socket Ø ${de(dome.rh*2,2)} mm (dowel Ø ${de(P.d)} mm + ${de(P.clear,2)} mm clearance per side), ${de(P.depth,0)} mm deep, stop ${de(dome.s)} mm from the hub centre.`,'',
+  '## Hubs (3D printed)','','| Type | Count | Struts | Smallest angle | File |','|---|---|---|---|---|',
+  ...dome.types.map(t=>`| ${t.name} | ${t.count} | ${t.dirs.length} | ${de(t.minAngle*180/Math.PI)}° | hubs/hub-${t.name}-${t.count}x.stl |`),'',
+  '## Struts','','| Type | Count | Axis length | Cut length |','|---|---|---|---|',...dome.strutTypes.map(t=>`| ${t.name} | ${t.count} | ${de(t.len)} mm | **${de(t.cut)} mm** |`),'',
+  `${de(dome.strutTypes.reduce((s,t)=>s+t.cut*t.count,0)/1000,2)} m of dowel in total.`,'',
+  '## Shopping','',`- ${plan.bars.length} wooden dowels Ø ${de(P.d)} mm × ${de(P.stock,0)} mm (${Math.round(plan.waste*100)} % offcut, ${de(P.kerf)} mm saw kerf included)`,`- Filament for ${dome.verts.length} hubs`,'',
+  '## Cutting plan','',...plan.bars.map((b,i)=>`${i+1}. ${b.parts.map(p=>`${p.name} ${de(p.cut)}`).join(' + ')} (offcut ${de(Math.max(b.rest,0))} mm)`),'',
+  '## Notes','','- Cut length = distance between hub centres − 2 × stop.','- In the STL files the hub axis (+Z) points away from the dome centre.',
+  '- Print one hub first and check the fit; adjust the clearance if needed.',
+  ...(P.eye?[`- Eyelets: ${eyes()} in total, opening Ø ${de(P.eyeD)} mm, ring ${de(P.eyeT)} mm – one in every triangle corner, in the plane of the triangle.`]:[]),
+  ...(plan.tooLong.length?[`- Warning: ${plan.tooLong.length} struts are longer than the stock length.`]:[]),''].join('\n');
+}
+$('#pack').addEventListener('click',async()=>{
+  if(packing)return;packing=true;zipBlob=null;renderPaket();
+  const bar=$('#progBar'),txt=$('#progTxt'),btn=$('#pack');btn.disabled=true;
+  try{
+    const zip=new JSZip(),root=zip.folder('dome-'+tag()),n=dome.types.length;
+    for(let i=0;i<n;i++){const t=dome.types[i];txt.textContent=`Shaping hub ${t.name} (${i+1} of ${n}) …`;
+      const stl=await exportHub(t,P.res,p=>bar.style.width=((i+p)/n*85)+'%');
+      root.file(`hubs/hub-${t.name}-${t.count}x.stl`,stl);bar.style.width=((i+1)/n*85)+'%'}
+    root.file('cut-list.csv',csv());root.file('parts-list.md',md());
+    root.file('parameters.json',JSON.stringify({...P,stop:+dome.s.toFixed(2),socket:+(dome.rh*2).toFixed(2)},null,2));
+    txt.textContent='Packing ZIP …';
+    zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}},m=>bar.style.width=(85+m.percent*0.15)+'%');
+    bar.style.width='100%';txt.textContent=`Done: dome-${tag()}.zip`;
+  }catch(err){txt.textContent='That did not work: '+(err.message||err)}
+  packing=false;btn.disabled=false;renderPaket();
+});
+async function save(name,data){
+  if(!downloads){$('#dlWarn').hidden=false;return}
+  try{await downloads.save({filename:name,data});$('#progTxt').textContent=`${name} saved.`}
+  catch(e){$('#progTxt').textContent=e.code==='declined'?'Saving cancelled.':['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e.code)?($('#dlWarn').hidden=false,'Saving is not available here.'):'Saving failed: '+(e.message||e.code)}
+}
+$('#saveZip').addEventListener('click',()=>zipBlob&&save(`dome-${tag()}.zip`,zipBlob));
+$('#saveCsv').addEventListener('click',()=>save(`cut-list-${tag()}.csv`,csv()));
+$('#copyMd').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(md());$('#progTxt').textContent='Parts list copied.'}catch(e){$('#progTxt').textContent='Copying is not possible here.'}});
+$('#cStl').addEventListener('click',async()=>{
+  const t=dome.types[selHub],b=$('#cStl span'),old=b.textContent;b.textContent='Shaping …';$('#cStl').disabled=true;
+  try{const stl=await exportHub(t,P.res);b.textContent=old;$('#cStl').disabled=false;
+    if(!downloads){b.textContent='Saving not available';return}
+    await downloads.save({filename:`hub-${t.name}-${tag()}.stl`,data:stl})}
+  catch(e){b.textContent=e.code==='declined'?old:'Not saved'}finally{$('#cStl').disabled=false;setTimeout(()=>b.textContent=old,2500)}
+});
+
+// ---------- Aufbau und Schleife
+function rebuild(){
+  if(P.level==null&&P.body!=='geo')P.level=999;
+  if(P.sizeBy==='D'){const lv=cutLevels(baseMesh(P.body,P.freq));const L=lv[Math.min(Math.max(P.level??defaultLevel(lv),0),lv.length-1)];
+    if(L.rb>0.2)P.R=Math.round(P.D/2/L.rb*10)/10}
+  dome=buildDome(P);P.level=dome.level;plan=cutPlan(dome,P.stock,P.kerf);
+  if(selHub>=dome.types.length)selHub=0;zipBlob=null;
+  syncForm();buildScene();renderFigs();renderKnoten();renderOesen();renderSaege();renderPaket();caption();renderCard();requestPreviews();store();
+  camFor(station);
+}
+let lastR=0;
+function loop(now){
+  if(fly.on){const k=Math.min(1,(now-fly.t0)/fly.ms),e=k<0.5?4*k*k*k:1-((-2*k+2)**3)/2;
+    O.t.lerpVectors(fly.a.t,fly.b.t,e);O.th=fly.a.th+(fly.b.th-fly.a.th)*e;O.ph=fly.a.ph+(fly.b.ph-fly.a.ph)*e;O.r=fly.a.r*Math.pow(fly.b.r/fly.a.r,e);if(k>=1)fly.on=false}
+  else if(auto&&now-idle>5000&&!pts.size&&!matchMedia('(prefers-reduced-motion:reduce)').matches)O.th+=0.0012;
+  applyCam();if(!packing||now-lastR>800){R3.render(scene,cam);lastR=now}requestAnimationFrame(loop);
+}
+const h0=UNHASH[location.hash.slice(1)]||location.hash.slice(1);station=SUB[h0]?h0:'form';
+rebuild();
+O.t.set(0,0,dome.height*0.45);O.r=Math.max(dome.baseD/2,dome.height*0.9,P.R*0.3)*4.4;O.ph=0.36;
+setStation(station,true);if(station==='form')fly.on=false;
+requestAnimationFrame(loop);
+downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return{status:'saved'}}};
+}
+
+</script>
+</body>
+</html>

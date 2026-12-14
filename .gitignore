@@ -1,0 +1,17 @@
+# Allow list: everything is private unless listed below.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/docs/
+!/hardware/
+/hardware/*
+!/hardware/dowel-connectors.blend
+!/hardware/textures/
+/hardware/textures/*
+!/hardware/textures/SOURCES.md
+!/hardware/textures/white_maple_veneer_*
+!/hardware/textures/Plastic018A_*
+*.blend1
+Thumbs.db
+desktop.ini
